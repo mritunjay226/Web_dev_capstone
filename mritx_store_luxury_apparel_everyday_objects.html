@@ -1,0 +1,3067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MRITX STORE — Architectural Apparel & Everyday Objects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ------------------------------------------------------------
+       Design Tokens & Reset
+       ------------------------------------------------------------ */
+    :root {
+      --bg-obsidian: #0b0b0c;
+      --bg-surface: #141416;
+      --bg-elevated: #1c1c1f;
+      --text-bone: #f5f4f0;
+      --text-muted: #98968f;
+      --text-dim: #66645f;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --accent-gold: #d4af37;
+      --accent-gold-soft: rgba(212, 175, 55, 0.14);
+      --danger: #c75d5d;
+
+      --font-serif: "Cormorant Garamond", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+
+      --header-height: 74px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-fast: 180ms var(--ease-out);
+      --transition-med: 340ms var(--ease-out);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-obsidian);
+      color: var(--text-bone);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1320px, 92vw);
+      margin-inline: auto;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    /* ------------------------------------------------------------
+       Sticky Frosted-Glass Header
+       ------------------------------------------------------------ */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-height);
+      background: rgba(11, 11, 12, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: color var(--transition-fast);
+      position: relative;
+      padding: 0.25rem 0;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -2px;
+      width: 0;
+      height: 1px;
+      background: var(--accent-gold);
+      transition: width var(--transition-med);
+    }
+
+    .nav-links a:hover {
+      color: var(--text-bone);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .brand-logo {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--text-bone);
+      justify-self: center;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      transition: opacity var(--transition-fast);
+    }
+
+    .brand-logo .brand-sub {
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+
+    .brand-logo:hover {
+      opacity: 0.85;
+    }
+
+    .header-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-bone);
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: var(--accent-gold);
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke-width: 1.6;
+    }
+
+    .badge-count {
+      position: absolute;
+      top: 5px;
+      right: 4px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold);
+      color: var(--bg-obsidian);
+      font-size: 0.65rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(1);
+      transition: transform var(--transition-fast);
+    }
+
+    .badge-count.is-empty {
+      transform: scale(0);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    /* Search Bar Overlay */
+    .search-bar-overlay {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      right: 0;
+      z-index: 38;
+      background: rgba(14, 14, 16, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-hairline);
+      transform: translateY(-120%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--transition-med), opacity var(--transition-med);
+    }
+
+    .search-bar-overlay.is-open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .search-bar-inner {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.15rem 0;
+    }
+
+    .search-bar-inner input {
+      flex: 1;
+      font-size: 1.05rem;
+      color: var(--text-bone);
+      outline: none;
+      letter-spacing: 0.02em;
+    }
+
+    .search-bar-inner input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-clear-btn {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      transition: border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .search-clear-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-bone);
+    }
+
+    /* Mobile Navigation Drawer */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      right: 0;
+      z-index: 39;
+      background: rgba(11, 11, 12, 0.97);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 1.5rem 5vw 2rem;
+    }
+
+    .mobile-nav.is-open {
+      display: block;
+    }
+
+    .mobile-nav ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .mobile-nav a {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      color: var(--text-bone);
+      padding: 0.25rem 0;
+    }
+
+    /* ------------------------------------------------------------
+       Editorial Hero Section & Marquee
+       ------------------------------------------------------------ */
+    .hero {
+      position: relative;
+      min-height: calc(88vh - var(--header-height));
+      display: flex;
+      align-items: flex-end;
+      padding: 5rem 0 4.5rem;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: grayscale(28%) contrast(1.06) brightness(0.62);
+      transform: scale(1.03);
+    }
+
+    .hero-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(11, 11, 12, 0.28) 0%,
+        rgba(11, 11, 12, 0.52) 55%,
+        rgba(11, 11, 12, 0.96) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+    }
+
+    .drop-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.42rem 0.95rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      background: rgba(11, 11, 12, 0.55);
+      backdrop-filter: blur(8px);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-bone);
+      margin-bottom: 1.6rem;
+    }
+
+    .drop-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(3rem, 7.2vw, 5.8rem);
+      line-height: 0.98;
+      letter-spacing: -0.015em;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: #e4dfd4;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.95rem, 1.4vw, 1.08rem);
+      color: var(--text-muted);
+      max-width: 490px;
+      font-weight: 300;
+      margin-bottom: 2.2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 0.95rem 2rem;
+      border-radius: var(--radius-pill);
+      background: var(--text-bone);
+      color: var(--bg-obsidian);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-gold);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.95rem 1.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      color: var(--text-bone);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-bone);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Subtle Marquee Ticker */
+    .marquee {
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      padding: 0.85rem 0;
+      user-select: none;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 34s linear infinite;
+    }
+
+    .marquee:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      padding-right: 2.5rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .marquee-group span.accent {
+      color: var(--accent-gold);
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ------------------------------------------------------------
+       Catalog Section & Controls
+       ------------------------------------------------------------ */
+    .catalog-section {
+      padding: 5.5rem 0 6.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 0.55rem;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      line-height: 1.08;
+    }
+
+    .catalog-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      padding: 1.25rem 0;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 2.75rem;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-pill {
+      padding: 0.55rem 1.15rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-bone);
+    }
+
+    .filter-pill.is-active {
+      background: var(--text-bone);
+      color: var(--bg-obsidian);
+      border-color: var(--text-bone);
+      font-weight: 500;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .results-count {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+    }
+
+    .sort-select {
+      appearance: none;
+      background: var(--bg-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398968f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 0.9rem center;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      padding: 0.55rem 2.3rem 0.55rem 1.05rem;
+      font-size: 0.78rem;
+      color: var(--text-bone);
+      cursor: pointer;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+
+    .sort-select:hover, .sort-select:focus {
+      border-color: var(--border-strong);
+    }
+
+    .sort-select option {
+      background: var(--bg-surface);
+      color: var(--text-bone);
+    }
+
+    .active-search-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1.2rem;
+      margin-bottom: 2rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .active-search-banner.is-visible {
+      display: flex;
+    }
+
+    .active-search-banner strong {
+      color: var(--text-bone);
+      font-weight: 500;
+    }
+
+    /* Product Grid & Cards */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 2.25rem 1.5rem;
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      group: card;
+    }
+
+    .product-media {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+    }
+
+    .product-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 650ms var(--ease-out), filter 450ms var(--ease-out);
+    }
+
+    .product-card:hover .product-media img {
+      transform: scale(1.06);
+    }
+
+    .product-tag {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      padding: 0.28rem 0.65rem;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 11, 12, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.64rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-bone);
+    }
+
+    .product-tag.is-gold {
+      color: var(--accent-gold);
+      border-color: rgba(212, 175, 55, 0.35);
+    }
+
+    .wishlist-toggle {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 11, 12, 0.65);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-hairline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-bone);
+      transition: transform var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+      z-index: 2;
+    }
+
+    .wishlist-toggle:hover {
+      transform: scale(1.06);
+      border-color: var(--border-strong);
+    }
+
+    .wishlist-toggle.is-saved {
+      color: var(--accent-gold);
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    .wishlist-toggle.is-saved svg {
+      fill: var(--accent-gold);
+    }
+
+    .quick-add-btn {
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      padding: 0.72rem 1rem;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 244, 240, 0.94);
+      color: var(--bg-obsidian);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--transition-fast), transform var(--transition-fast), background-color var(--transition-fast);
+      z-index: 2;
+    }
+
+    .product-card:hover .quick-add-btn,
+    .quick-add-btn:focus-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .quick-add-btn:hover {
+      background: var(--accent-gold);
+    }
+
+    .product-meta {
+      padding-top: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .product-category {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 0.25rem;
+    }
+
+    .product-name {
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--text-bone);
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .product-name:hover {
+      color: var(--accent-gold);
+    }
+
+    .product-price {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-top: 0.15rem;
+    }
+
+    .empty-catalog {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4.5rem 1rem;
+      border: 1px dashed var(--border-hairline);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    .empty-catalog h3 {
+      font-family: var(--font-serif);
+      font-size: 1.8rem;
+      font-weight: 400;
+      color: var(--text-bone);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ------------------------------------------------------------
+       Editorial Lookbook & Brand Ethos
+       ------------------------------------------------------------ */
+    .ethos-section {
+      padding: 5.5rem 0;
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+
+    .ethos-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .ethos-image-wrap {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      aspect-ratio: 4 / 5;
+      background: var(--bg-elevated);
+    }
+
+    .ethos-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(35%) contrast(1.06);
+    }
+
+    .ethos-caption {
+      position: absolute;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      right: 1.25rem;
+      padding: 0.9rem 1.15rem;
+      background: rgba(11, 11, 12, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .ethos-copy h2 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+      line-height: 1.06;
+      margin-bottom: 1.4rem;
+    }
+
+    .ethos-copy p {
+      color: var(--text-muted);
+      font-weight: 300;
+      margin-bottom: 1.25rem;
+      max-width: 52ch;
+    }
+
+    .ethos-pillars {
+      margin-top: 2.4rem;
+      display: grid;
+      gap: 1.15rem;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 1.8rem;
+    }
+
+    .pillar-item {
+      display: flex;
+      gap: 1rem;
+      align-items: baseline;
+    }
+
+    .pillar-num {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pillar-text strong {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-bone);
+      margin-bottom: 0.15rem;
+    }
+
+    .pillar-text span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    /* ------------------------------------------------------------
+       Minimalist Footer & Newsletter
+       ------------------------------------------------------------ */
+    .site-footer {
+      padding: 5rem 0 2.75rem;
+      background: var(--bg-obsidian);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+      gap: 3rem;
+      padding-bottom: 3.5rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .footer-brand p {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 300;
+      margin-top: 1rem;
+      max-width: 30ch;
+    }
+
+    .footer-col h4 {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-bone);
+      margin-bottom: 1.15rem;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .footer-col a {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      transition: color var(--transition-fast);
+    }
+
+    .footer-col a:hover {
+      color: var(--text-bone);
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .newsletter-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+
+    .newsletter-form input:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .newsletter-form button {
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-pill);
+      background: var(--text-bone);
+      color: var(--bg-obsidian);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: background-color var(--transition-fast);
+    }
+
+    .newsletter-form button:hover {
+      background: var(--accent-gold);
+    }
+
+    .newsletter-feedback {
+      margin-top: 0.65rem;
+      font-size: 0.8rem;
+      color: var(--accent-gold);
+      min-height: 1.2em;
+    }
+
+    .footer-bottom {
+      padding-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+
+    /* ------------------------------------------------------------
+       Backdrop, Modals & Slide-Over Drawers
+       ------------------------------------------------------------ */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 5, 6, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-med);
+    }
+
+    .overlay-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Quick View & Checkout Modals */
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -46%) scale(0.97);
+      z-index: 70;
+      width: min(940px, 92vw);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-med), transform var(--transition-med);
+    }
+
+    .modal.is-open {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      background: rgba(11, 11, 12, 0.72);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-bone);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .modal-close:hover {
+      border-color: var(--border-strong);
+      color: var(--accent-gold);
+    }
+
+    .quickview-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .quickview-media {
+      background: var(--bg-obsidian);
+      min-height: 440px;
+    }
+
+    .quickview-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .quickview-body {
+      padding: 2.5rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .quickview-title {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 0.35rem 0 0.5rem;
+    }
+
+    .quickview-price {
+      font-size: 1.15rem;
+      color: var(--accent-gold);
+      margin-bottom: 1.2rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quickview-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 300;
+      margin-bottom: 1.5rem;
+    }
+
+    .size-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .size-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .size-btn {
+      min-width: 52px;
+      padding: 0.6rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      transition: all var(--transition-fast);
+    }
+
+    .size-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-bone);
+    }
+
+    .size-btn.is-selected {
+      background: var(--text-bone);
+      color: var(--bg-obsidian);
+      border-color: var(--text-bone);
+      font-weight: 600;
+    }
+
+    .quickview-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .quickview-actions .btn-primary {
+      flex: 1;
+    }
+
+    /* Slide-Over Drawers (Cart & Wishlist) */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(440px, 100vw);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform var(--transition-med);
+    }
+
+    .drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 1.4rem 1.5rem;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+
+    .shipping-meter {
+      padding: 1rem 1.5rem;
+      background: var(--bg-obsidian);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .shipping-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .shipping-text strong {
+      color: var(--text-bone);
+      font-weight: 500;
+    }
+
+    .shipping-text.is-unlocked {
+      color: var(--accent-gold);
+    }
+
+    .progress-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-gold);
+      transition: width 400ms var(--ease-out);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .drawer-empty {
+      margin: auto;
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .drawer-empty p {
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 1rem;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .cart-item img {
+      width: 74px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .cart-item-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .cart-item-name {
+      font-size: 0.9rem;
+      color: var(--text-bone);
+      line-height: 1.3;
+    }
+
+    .cart-item-size {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      margin-top: 0.2rem;
+    }
+
+    .cart-item-remove {
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: color var(--transition-fast);
+      align-self: flex-start;
+    }
+
+    .cart-item-remove:hover {
+      color: var(--danger);
+    }
+
+    .cart-item-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.75rem;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+    }
+
+    .qty-control button {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: color var(--transition-fast);
+    }
+
+    .qty-control button:hover {
+      color: var(--text-bone);
+    }
+
+    .qty-control span {
+      min-width: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drawer-footer {
+      padding: 1.25rem 1.5rem 1.5rem;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-obsidian);
+    }
+
+    .promo-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .promo-form input {
+      flex: 1;
+      padding: 0.62rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      outline: none;
+    }
+
+    .promo-form input:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .promo-form button {
+      padding: 0.62rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all var(--transition-fast);
+    }
+
+    .promo-form button:hover {
+      background: var(--text-bone);
+      color: var(--bg-obsidian);
+    }
+
+    .promo-applied {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent-gold-soft);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      font-size: 0.76rem;
+      color: var(--accent-gold);
+    }
+
+    .promo-applied button {
+      font-size: 0.72rem;
+      text-decoration: underline;
+    }
+
+    .summary-rows {
+      display: grid;
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.85rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .summary-row.discount {
+      color: var(--accent-gold);
+    }
+
+    .summary-row.total {
+      padding-top: 0.65rem;
+      margin-top: 0.35rem;
+      border-top: 1px solid var(--border-hairline);
+      color: var(--text-bone);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    /* Checkout Modal */
+    .checkout-modal {
+      width: min(640px, 92vw);
+      padding: 2.25rem;
+    }
+
+    .checkout-header {
+      margin-bottom: 1.6rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .checkout-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.95rem;
+      font-weight: 400;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .form-field input {
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-obsidian);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color var(--transition-fast);
+    }
+
+    .form-field input:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .checkout-recap {
+      margin: 1.5rem 0;
+      padding: 1rem 1.15rem;
+      background: var(--bg-obsidian);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+
+    .order-confirmation {
+      text-align: center;
+      padding: 1.5rem 0.5rem;
+    }
+
+    .confirm-check {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      background: var(--accent-gold-soft);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .order-confirmation h3 {
+      font-family: var(--font-serif);
+      font-size: 2.1rem;
+      font-weight: 400;
+      margin-bottom: 0.5rem;
+    }
+
+    .order-confirmation p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 42ch;
+      margin: 0 auto 1.5rem;
+    }
+
+    .order-ref {
+      display: inline-block;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-obsidian);
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      color: var(--accent-gold);
+      margin-bottom: 1.75rem;
+    }
+
+    /* Toast Notifications */
+    .toast-stack {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      min-width: 260px;
+      max-width: 360px;
+      padding: 0.9rem 1.15rem;
+      background: rgba(20, 20, 22, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      color: var(--text-bone);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      animation: toast-in 260ms var(--ease-out) forwards;
+    }
+
+    .toast.is-leaving {
+      animation: toast-out 220ms var(--ease-out) forwards;
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes toast-out {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(8px); }
+    }
+
+    /* ------------------------------------------------------------
+       Responsive Breakpoints
+       ------------------------------------------------------------ */
+    @media (max-width: 1100px) {
+      .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .nav-links {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .ethos-grid,
+      .quickview-layout {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .quickview-media {
+        min-height: 300px;
+        max-height: 360px;
+      }
+
+      .quickview-body {
+        padding: 1.75rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem 0.9rem;
+      }
+
+      .quick-add-btn {
+        opacity: 1;
+        transform: translateY(0);
+        padding: 0.55rem 0.6rem;
+        font-size: 0.65rem;
+      }
+
+      .checkout-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .checkout-modal {
+        padding: 1.5rem;
+      }
+
+      .toast-stack {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+      }
+
+      .toast {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Frosted-Glass Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <nav aria-label="Primary">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+        <ul class="nav-links">
+          <li><a href="#catalog">Collection</a></li>
+          <li><a href="#ethos">Lookbook</a></li>
+          <li><a href="#ethos">Ethos</a></li>
+          <li><a href="#footer">Archive</a></li>
+        </ul>
+      <a href="#" class="brand-logo" aria-label="MRITX STORE Home">
+        MRITX<span class="brand-sub">STORE</span>
+      </a>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="searchToggleBtn" aria-label="Search Catalog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="wishlistOpenBtn" aria-label="Open Saved Items">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="badge-count is-empty" id="wishlistBadge">0</span>
+        </button>
+
+        <button class="icon-btn" id="cartOpenBtn" aria-label="Open Shopping Bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="badge-count is-empty" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+    <ul>
+      <li><a href="#catalog" class="mobile-nav-link">Collection</a></li>
+      <li><a href="#ethos" class="mobile-nav-link">Lookbook</a></li>
+      <li><a href="#ethos" class="mobile-nav-link">Brand Ethos</a></li>
+      <li><a href="#footer" class="mobile-nav-link">Newsletter</a></li>
+    </ul>
+  </div>
+
+  <!-- Search Overlay Bar -->
+  <div class="search-bar-overlay" id="searchOverlay" aria-hidden="true">
+    <div class="container search-bar-inner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98968f" stroke-width="1.6">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Search coats, sneakers, leather bags, titanium objects..."
+        autocomplete="off"
+      />
+      <button type="button" class="search-clear-btn" id="searchClearBtn">Close</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Editorial Hero -->
+    <section class="hero">
+      <div class="hero-media">
+        <img
+          src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=2000&q=85"
+          alt="MRITX STORE Autumn Winter 26 Monochrome Editorial"
+          onerror="this.src='https://placehold.co/1920x1080/141416/98968f?text=MRITX+STORE+AW26'"
+        />
+      </div>
+      <div class="container hero-content">
+        <div class="drop-badge">
+          <span class="dot"></span>
+          <span>Autumn / Winter 26</span>
+        </div>
+        <h1 class="hero-title">Form, Shadow &amp; <em>Permanence.</em></h1>
+        <p class="hero-subtitle">
+          Architectural outerwear, monochrome footwear, and precision everyday objects engineered in small batches for quiet longevity.
+        </p>
+        <div class="hero-actions">
+          <a href="#catalog" class="btn-primary">
+            Explore Collection
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+          <a href="#ethos" class="btn-secondary">Read the Ethos</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle Marquee Ticker -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>Complimentary Express Shipping Over $250</span>
+          <span class="accent">&diams;</span>
+          <span>MRITX STORE Autumn / Winter 26 Archive Now Live</span>
+          <span class="accent">&diams;</span>
+          <span>Use Code MRITX10 for 10% Off First Order</span>
+          <span class="accent">&diams;</span>
+          <span>Small-Batch Craftsmanship</span>
+          <span class="accent">&diams;</span>
+        </div>
+        <div class="marquee-group">
+          <span>Complimentary Express Shipping Over $250</span>
+          <span class="accent">&diams;</span>
+          <span>MRITX STORE Autumn / Winter 26 Archive Now Live</span>
+          <span class="accent">&diams;</span>
+          <span>Use Code MRITX10 for 10% Off First Order</span>
+          <span class="accent">&diams;</span>
+          <span>Small-Batch Craftsmanship</span>
+          <span class="accent">&diams;</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Catalog -->
+    <section class="catalog-section" id="catalog">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">Curated Release</p>
+            <h2 class="section-title">The AW26 Collection</h2>
+          </div>
+          <p class="results-count" id="resultsCount">Showing 10 objects</p>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="filter-pills" id="categoryFilters" role="tablist" aria-label="Filter by category">
+            <button class="filter-pill is-active" data-category="All">All</button>
+            <button class="filter-pill" data-category="Outerwear">Outerwear</button>
+            <button class="filter-pill" data-category="Footwear">Footwear</button>
+            <button class="filter-pill" data-category="Bags">Bags</button>
+            <button class="filter-pill" data-category="Accessories">Accessories</button>
+          </div>
+
+          <div class="toolbar-right">
+            <label for="sortSelect" class="sr-only">Sort products</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="active-search-banner" id="activeSearchBanner">
+          <span>Showing results for <strong id="activeSearchTerm"></strong></span>
+          <button type="button" class="search-clear-btn" id="clearActiveSearch">Clear Search</button>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <!-- Editorial Lookbook & Brand Ethos -->
+    <section class="ethos-section" id="ethos">
+      <div class="container ethos-grid">
+        <div class="ethos-image-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=85"
+            alt="MRITX STORE Editorial Lookbook Study"
+            onerror="this.src='https://placehold.co/900x1125/1c1c1f/98968f?text=MRITX+STORE+LOOKBOOK'"
+          />
+          <div class="ethos-caption">
+            <span>Lookbook 04 — MRITX Studio</span>
+            <span>AW26 Study</span>
+          </div>
+        </div>
+
+        <div class="ethos-copy">
+          <p class="section-eyebrow">Design Philosophy</p>
+          <h2>Quiet utility, built to outlast seasons.</h2>
+          <p>
+            MRITX STORE strips away ornament until only proportion, texture, and structural integrity remain. Each garment and desk object is conceived as a permanent fixture in a disciplined wardrobe.
+          </p>
+          <p>
+            We partner directly with family-owned mills in Biella, tanneries in Tuscany, and precision machinists in Osaka—producing strictly numbered runs with zero seasonal excess.
+          </p>
+
+          <div class="ethos-pillars">
+            <div class="pillar-item">
+              <span class="pillar-num">01</span>
+              <div class="pillar-text">
+                <strong>Double-Faced Italian Virgin Wool</strong>
+                <span>Heavyweight 580gsm drape engineered for structure without bulk.</span>
+              </div>
+            </div>
+            <div class="pillar-item">
+              <span class="pillar-num">02</span>
+              <div class="pillar-text">
+                <strong>Full-Grain Vegetable-Tanned Calfskin</strong>
+                <span>Matte obsidian finish that develops a subtle architectural patina.</span>
+              </div>
+            </div>
+            <div class="pillar-item">
+              <span class="pillar-num">03</span>
+              <div class="pillar-text">
+                <strong>Bead-Blasted Grade 5 Titanium</strong>
+                <span>CNC-milled everyday tools weighted for effortless tactile balance.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="site-footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="brand-logo" style="justify-self: start; font-size: 1.6rem;">
+            MRITX<span class="brand-sub">STORE</span>
+          </a>
+          <p>
+            Minimalist apparel and tactile everyday objects crafted with architectural restraint.
+          </p>
+          <p style="margin-top: 0.75rem;">
+            <a href="mailto:hello@mritxstore.com" style="color: var(--text-bone); border-bottom: 1px solid var(--border-strong); padding-bottom: 2px;">
+              hello@mritxstore.com
+            </a>
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Collection</h4>
+          <ul>
+            <li><a href="#catalog" data-footer-filter="Outerwear">Outerwear</a></li>
+            <li><a href="#catalog" data-footer-filter="Footwear">Footwear</a></li>
+            <li><a href="#catalog" data-footer-filter="Bags">Leather Bags</a></li>
+            <li><a href="#catalog" data-footer-filter="Accessories">Objects &amp; Watches</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Client Care</h4>
+          <ul>
+            <li><a href="#catalog">Shipping &amp; Returns</a></li>
+            <li><a href="#ethos">Materials &amp; Care</a></li>
+            <li><a href="#ethos">Atelier Appointments</a></li>
+            <li><a href="mailto:hello@mritxstore.com">Contact Concierge</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Private Dispatch</h4>
+          <p style="font-size: 0.84rem; color: var(--text-muted); font-weight: 300;">
+            Receive early access to numbered drops and studio notes. No noise.
+          </p>
+          <form class="newsletter-form" id="newsletterForm">
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="Email address" required />
+            <button type="submit">Join</button>
+          </form>
+          <p class="newsletter-feedback" id="newsletterFeedback" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 MRITX STORE. All rights reserved.</span>
+        <span>Use code <strong style="color: var(--accent-gold); font-weight: 500;">MRITX10</strong> at checkout for 10% off.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Backdrop -->
+  <div class="overlay-backdrop" id="overlayBackdrop"></div>
+
+  <!-- Product Quick View Modal -->
+  <div class="modal" id="quickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+    <button class="modal-close" id="qvCloseBtn" aria-label="Close Quick View">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div class="quickview-layout">
+      <div class="quickview-media">
+        <img id="qvImage" src="" alt="" />
+      </div>
+      <div class="quickview-body">
+        <div>
+          <p class="section-eyebrow" id="qvCategory"></p>
+          <h2 class="quickview-title" id="qvTitle"></h2>
+          <p class="quickview-price" id="qvPrice"></p>
+          <p class="quickview-desc" id="qvDesc"></p>
+
+          <div class="size-label">
+            <span>Select Size</span>
+            <span id="qvSelectedSizeLabel">M</span>
+          </div>
+          <div class="size-options" id="qvSizeOptions"></div>
+        </div>
+
+        <div class="quickview-actions">
+          <button class="btn-primary" id="qvAddToBagBtn">Add to Bag</button>
+          <button class="btn-secondary" id="qvWishlistBtn" aria-label="Save to Wishlist" style="padding-inline: 1.1rem;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-Over Shopping Cart Drawer -->
+  <aside class="drawer" id="cartDrawer" aria-label="Shopping Bag" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Shopping Bag</h2>
+      <button class="icon-btn" id="cartCloseBtn" aria-label="Close Shopping Bag">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="shipping-meter">
+      <p class="shipping-text" id="shippingText">
+        Add <strong>$250</strong> for complimentary express shipping
+      </p>
+      <div class="progress-track">
+        <div class="progress-fill" id="shippingProgressFill"></div>
+      </div>
+    </div>
+
+    <div class="drawer-body" id="cartItemsContainer"></div>
+
+    <div class="drawer-footer" id="cartFooter">
+      <form class="promo-form" id="promoForm">
+        <input type="text" id="promoInput" placeholder="Promo code (e.g. MRITX10)" autocomplete="off" />
+        <button type="submit">Apply</button>
+      </form>
+      <div class="promo-applied" id="promoAppliedBar" style="display: none;">
+        <span>Code <strong>MRITX10</strong> applied (10% off)</span>
+        <button type="button" id="removePromoBtn">Remove</button>
+      </div>
+
+      <div class="summary-rows">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="summarySubtotal">$0.00</span>
+        </div>
+        <div class="summary-row discount" id="summaryDiscountRow" style="display: none;">
+          <span>Discount (10%)</span>
+          <span id="summaryDiscount">-$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Express Shipping</span>
+          <span id="summaryShipping">$18.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="summaryTotal">$0.00</span>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="openCheckoutBtn" style="width: 100%;">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- Slide-Over Wishlist Drawer -->
+  <aside class="drawer" id="wishlistDrawer" aria-label="Saved Items" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Saved Archive</h2>
+      <button class="icon-btn" id="wishlistCloseBtn" aria-label="Close Saved Archive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="wishlistItemsContainer"></div>
+  </aside>
+
+  <!-- Simulated Checkout Modal -->
+  <div class="modal checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <button class="modal-close" id="checkoutCloseBtn" aria-label="Close Checkout">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <div id="checkoutFormView">
+      <div class="checkout-header">
+        <p class="section-eyebrow">Express Checkout</p>
+        <h2 id="checkoutTitle">Shipping Details</h2>
+      </div>
+
+      <form id="checkoutForm">
+        <div class="checkout-grid">
+          <div class="form-field full">
+            <label for="coName">Full Name</label>
+            <input type="text" id="coName" placeholder="Elena Vance" required />
+          </div>
+          <div class="form-field full">
+            <label for="coEmail">Email Address</label>
+            <input type="email" id="coEmail" placeholder="elena@studio.com" required />
+          </div>
+          <div class="form-field full">
+            <label for="coAddress">Street Address</label>
+            <input type="text" id="coAddress" placeholder="42 Mercer Street, Apt 4B" required />
+          </div>
+          <div class="form-field">
+            <label for="coCity">City</label>
+            <input type="text" id="coCity" placeholder="New York" required />
+          </div>
+          <div class="form-field">
+            <label for="coPostal">Postal Code</label>
+            <input type="text" id="coPostal" placeholder="10013" required />
+          </div>
+        </div>
+
+        <div class="checkout-recap">
+          <span id="checkoutItemSummary">0 items</span>
+          <strong id="checkoutTotalAmount" style="color: var(--accent-gold);">$0.00</strong>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%;">Place Order</button>
+      </form>
+    </div>
+
+    <div id="checkoutConfirmView" class="order-confirmation" style="display: none;">
+      <div class="confirm-check">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h3>Order Confirmed</h3>
+      <p id="confirmMessage">
+        Thank you for your order. Your pieces are being prepared at the MRITX STORE atelier and a dispatch note has been sent to your email.
+      </p>
+      <div class="order-ref" id="confirmOrderRef">MRX-2026-0000</div>
+      <div>
+        <button type="button" class="btn-primary" id="continueShoppingBtn">Continue Exploring</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      // ------------------------------------------------------------
+      // Curated AW26 Product Catalog
+      // ------------------------------------------------------------
+      const PRODUCTS = [
+        {
+          id: "mritx-01",
+          name: "Obsidian Double-Faced Overcoat",
+          category: "Outerwear",
+          price: 480,
+          tag: "Signature",
+          isGoldTag: true,
+          sizes: ["S", "M", "L", "XL"],
+          image: "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=85",
+          description: "Tailored from 580gsm Italian virgin wool with dropped shoulders, concealed horn buttons, and a clean elongated silhouette."
+        },
+        {
+          id: "mritx-02",
+          name: "Monolith Leather Low Runner",
+          category: "Footwear",
+          price: 295,
+          tag: "New",
+          sizes: ["EU 40", "EU 41", "EU 42", "EU 43", "EU 44"],
+          image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=85",
+          description: "Full-grain matte calfskin upper mounted on a custom Vibram tonal cupsole. Lined in breathable vegetable-tanned leather."
+        },
+        {
+          id: "mritx-03",
+          name: "Nocturne Weekender Duffel",
+          category: "Bags",
+          price: 420,
+          tag: "Limited",
+          isGoldTag: true,
+          sizes: ["One Size"],
+          image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=85",
+          description: "Structured carry-on crafted from pebble-grain Tuscan leather with brushed gunmetal hardware and a padded 16-inch sleeve."
+        },
+        {
+          id: "mritx-04",
+          name: "Chronos Matte Field Watch",
+          category: "Accessories",
+          price: 540,
+          tag: "Numbered",
+          isGoldTag: true,
+          sizes: ["One Size"],
+          image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85",
+          description: "39mm bead-blasted titanium case with anti-reflective sapphire crystal, Swiss automatic movement, and quick-release FKM strap."
+        },
+        {
+          id: "mritx-05",
+          name: "Storm-Weave Technical Parka",
+          category: "Outerwear",
+          price: 390,
+          tag: "AW26",
+          sizes: ["S", "M", "L", "XL"],
+          image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85",
+          description: "Three-layer Japanese water-repellent membrane with seam-sealed construction, magnetic storm placket, and articulated sleeves."
+        },
+        {
+          id: "mritx-06",
+          name: "Aethel Lug-Sole Chelsea Boot",
+          category: "Footwear",
+          price: 365,
+          sizes: ["EU 40", "EU 41", "EU 42", "EU 43", "EU 44"],
+          image: "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=900&q=85",
+          description: "Goodyear-welted Italian box calfskin boot with tonal elastic gussets and an architectural commando tread."
+        },
+        {
+          id: "mritx-07",
+          name: "Architect Calfskin Everyday Tote",
+          category: "Bags",
+          price: 275,
+          sizes: ["One Size"],
+          image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=85",
+          description: "Minimalist vertical tote with raw painted edges, magnetic bridge closure, and an internal suede-lined essentials pocket."
+        },
+        {
+          id: "mritx-08",
+          name: "Brushed Cashmere Overshirt",
+          category: "Outerwear",
+          price: 315,
+          tag: "New",
+          sizes: ["S", "M", "L", "XL"],
+          image: "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=85",
+          description: "Midweight cashmere-wool twill cut in a boxy studio silhouette. Designed to layer effortlessly under heavy winter coats."
+        },
+        {
+          id: "mritx-09",
+          name: "Anodized Aluminum Desk Tray",
+          category: "Accessories",
+          price: 115,
+          sizes: ["One Size"],
+          image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=900&q=85",
+          description: "Solid billet 6061 aluminum CNC-milled into a monolithic catchall with a micro-suede base pad to protect studio surfaces."
+        },
+        {
+          id: "mritx-10",
+          name: "Grade 5 Titanium Studio Pen",
+          category: "Accessories",
+          price: 95,
+          sizes: ["One Size"],
+          image: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=900&q=85",
+          description: "Precision-machined bolt-action writing instrument balanced for daily studio notes. Accepts standard Parker-style refills."
+        }
+      ];
+
+      const FREE_SHIPPING_THRESHOLD = 250;
+      const FLAT_SHIPPING_RATE = 18;
+      const STORAGE_KEY = "mritx_store_state_v1";
+
+      // ------------------------------------------------------------
+      // State Management & Persistence
+      // ------------------------------------------------------------
+      const state = {
+        category: "All",
+        sort: "featured",
+        searchQuery: "",
+        cart: [],       // [{ productId, size, qty }]
+        wishlist: [],   // [productId]
+        promoCode: null,
+        activeQuickViewId: null,
+        selectedQuickViewSize: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.cart)) state.cart = parsed.cart;
+          if (Array.isArray(parsed.wishlist)) state.wishlist = parsed.wishlist;
+          if (parsed.promoCode === "MRITX10") state.promoCode = "MRITX10";
+        } catch (err) {
+          console.warn("Unable to read saved MRITX STORE state:", err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              cart: state.cart,
+              wishlist: state.wishlist,
+              promoCode: state.promoCode
+            })
+          );
+        } catch (err) {
+          console.warn("Unable to persist MRITX STORE state:", err);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              cart: state.cart,
+              wishlist: state.wishlist,
+              promoCode: state.promoCode
+            })
+          );
+        } catch (err) {
+          console.warn("Unable to persist KOVA state:", err);
+        }
+      }
+
+      // ------------------------------------------------------------
+      // DOM References
+      // ------------------------------------------------------------
+      const els = {
+        productGrid: document.getElementById("productGrid"),
+        resultsCount: document.getElementById("resultsCount"),
+        categoryFilters: document.getElementById("categoryFilters"),
+        sortSelect: document.getElementById("sortSelect"),
+        searchToggleBtn: document.getElementById("searchToggleBtn"),
+        searchOverlay: document.getElementById("searchOverlay"),
+        searchInput: document.getElementById("searchInput"),
+        searchClearBtn: document.getElementById("searchClearBtn"),
+        activeSearchBanner: document.getElementById("activeSearchBanner"),
+        activeSearchTerm: document.getElementById("activeSearchTerm"),
+        clearActiveSearch: document.getElementById("clearActiveSearch"),
+        mobileMenuBtn: document.getElementById("mobileMenuBtn"),
+        mobileNav: document.getElementById("mobileNav"),
+
+        overlayBackdrop: document.getElementById("overlayBackdrop"),
+        quickViewModal: document.getElementById("quickViewModal"),
+        qvCloseBtn: document.getElementById("qvCloseBtn"),
+        qvImage: document.getElementById("qvImage"),
+        qvCategory: document.getElementById("qvCategory"),
+        qvTitle: document.getElementById("qvTitle"),
+        qvPrice: document.getElementById("qvPrice"),
+        qvDesc: document.getElementById("qvDesc"),
+        qvSizeOptions: document.getElementById("qvSizeOptions"),
+        qvSelectedSizeLabel: document.getElementById("qvSelectedSizeLabel"),
+        qvAddToBagBtn: document.getElementById("qvAddToBagBtn"),
+        qvWishlistBtn: document.getElementById("qvWishlistBtn"),
+
+        cartOpenBtn: document.getElementById("cartOpenBtn"),
+        cartCloseBtn: document.getElementById("cartCloseBtn"),
+        cartDrawer: document.getElementById("cartDrawer"),
+        cartBadge: document.getElementById("cartBadge"),
+        cartItemsContainer: document.getElementById("cartItemsContainer"),
+        cartFooter: document.getElementById("cartFooter"),
+        shippingText: document.getElementById("shippingText"),
+        shippingProgressFill: document.getElementById("shippingProgressFill"),
+        promoForm: document.getElementById("promoForm"),
+        promoInput: document.getElementById("promoInput"),
+        promoAppliedBar: document.getElementById("promoAppliedBar"),
+        removePromoBtn: document.getElementById("removePromoBtn"),
+        summarySubtotal: document.getElementById("summarySubtotal"),
+        summaryDiscountRow: document.getElementById("summaryDiscountRow"),
+        summaryDiscount: document.getElementById("summaryDiscount"),
+        summaryShipping: document.getElementById("summaryShipping"),
+        summaryTotal: document.getElementById("summaryTotal"),
+        openCheckoutBtn: document.getElementById("openCheckoutBtn"),
+
+        wishlistOpenBtn: document.getElementById("wishlistOpenBtn"),
+        wishlistCloseBtn: document.getElementById("wishlistCloseBtn"),
+        wishlistDrawer: document.getElementById("wishlistDrawer"),
+        wishlistBadge: document.getElementById("wishlistBadge"),
+        wishlistItemsContainer: document.getElementById("wishlistItemsContainer"),
+
+        checkoutModal: document.getElementById("checkoutModal"),
+        checkoutCloseBtn: document.getElementById("checkoutCloseBtn"),
+        checkoutFormView: document.getElementById("checkoutFormView"),
+        checkoutConfirmView: document.getElementById("checkoutConfirmView"),
+        checkoutForm: document.getElementById("checkoutForm"),
+        checkoutItemSummary: document.getElementById("checkoutItemSummary"),
+        checkoutTotalAmount: document.getElementById("checkoutTotalAmount"),
+        confirmOrderRef: document.getElementById("confirmOrderRef"),
+        confirmMessage: document.getElementById("confirmMessage"),
+        continueShoppingBtn: document.getElementById("continueShoppingBtn"),
+
+        newsletterForm: document.getElementById("newsletterForm"),
+        newsletterEmail: document.getElementById("newsletterEmail"),
+        newsletterFeedback: document.getElementById("newsletterFeedback"),
+        toastStack: document.getElementById("toastStack")
+      };
+
+      // ------------------------------------------------------------
+      // Helpers
+      // ------------------------------------------------------------
+      const formatMoney = (amount) =>
+        "$" + amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const getProductById = (id) => PRODUCTS.find((item) => item.id === id);
+
+      function showToast(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = message;
+        els.toastStack.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add("is-leaving");
+          toast.addEventListener("animationend", () => toast.remove(), { once: true });
+        }, 2800);
+      }
+
+      function computeTotals() {
+        const subtotal = state.cart.reduce((sum, entry) => {
+          const product = getProductById(entry.productId);
+          return product ? sum + product.price * entry.qty : sum;
+        }, 0);
+
+        const discount = state.promoCode === "MRITX10" ? subtotal * 0.1 : 0;
+        const afterDiscount = Math.max(0, subtotal - discount);
+        const shipping = subtotal === 0 || afterDiscount >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING_RATE;
+        const total = afterDiscount + shipping;
+        const itemCount = state.cart.reduce((sum, entry) => sum + entry.qty, 0);
+
+        return { subtotal, discount, shipping, total, itemCount, afterDiscount };
+      }
+
+      // ------------------------------------------------------------
+      // Catalog Rendering
+      // ------------------------------------------------------------
+      function getFilteredProducts() {
+        const query = state.searchQuery.trim().toLowerCase();
+
+        let list = PRODUCTS.filter((product) => {
+          const matchesCategory = state.category === "All" || product.category === state.category;
+          const matchesQuery =
+            !query ||
+            product.name.toLowerCase().includes(query) ||
+            product.category.toLowerCase().includes(query) ||
+            product.description.toLowerCase().includes(query);
+          return matchesCategory && matchesQuery;
+        });
+
+        if (state.sort === "price-asc") {
+          list = [...list].sort((a, b) => a.price - b.price);
+        } else if (state.sort === "price-desc") {
+          list = [...list].sort((a, b) => b.price - a.price);
+        }
+
+        return list;
+      }
+
+      function renderCatalog() {
+        const items = getFilteredProducts();
+        els.resultsCount.textContent = `Showing ${items.length} ${items.length === 1 ? "object" : "objects"}`;
+
+        if (state.searchQuery.trim()) {
+          els.activeSearchTerm.textContent = `"${state.searchQuery.trim()}"`;
+          els.activeSearchBanner.classList.add("is-visible");
+        } else {
+          els.activeSearchBanner.classList.remove("is-visible");
+        }
+
+        if (items.length === 0) {
+          els.productGrid.innerHTML = `
+            <div class="empty-catalog">
+              <h3>No matching pieces found</h3>
+              <p>Try adjusting your category filter or clearing your search query.</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.productGrid.innerHTML = items
+          .map((product) => {
+            const isSaved = state.wishlist.includes(product.id);
+            const fallbackUrl = `https://placehold.co/750x1000/141416/98968f?text=${encodeURIComponent(product.name)}`;
+
+            return `
+              <article class="product-card" data-id="${product.id}">
+                <div class="product-media" data-action="quickview" data-id="${product.id}">
+                  <img
+                    src="${product.image}"
+                    alt="${product.name}"
+                    loading="lazy"
+                    onerror="this.src='${fallbackUrl}'"
+                  />
+                  ${
+                    product.tag
+                      ? `<span class="product-tag ${product.isGoldTag ? "is-gold" : ""}">${product.tag}</span>`
+                      : ""
+                  }
+                  <button
+                    type="button"
+                    class="wishlist-toggle ${isSaved ? "is-saved" : ""}"
+                    data-action="wishlist"
+                    data-id="${product.id}"
+                    aria-label="${isSaved ? "Remove from saved" : "Save item"}"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="quick-add-btn"
+                    data-action="quickadd"
+                    data-id="${product.id}"
+                  >
+                    + Quick Add
+                  </button>
+                </div>
+
+                <div class="product-meta">
+                  <div>
+                    <p class="product-category">${product.category}</p>
+                    <h3 class="product-name" data-action="quickview" data-id="${product.id}">${product.name}</h3>
+                  </div>
+                  <span class="product-price">$${product.price}</span>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // ------------------------------------------------------------
+      // Cart & Wishlist Operations
+      // ------------------------------------------------------------
+      function addToCart(productId, size) {
+        const product = getProductById(productId);
+        if (!product) return;
+
+        const chosenSize = size || product.sizes[0];
+        const existing = state.cart.find(
+          (entry) => entry.productId === productId && entry.size === chosenSize
+        );
+
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push({ productId, size: chosenSize, qty: 1 });
+        }
+
+        saveState();
+        renderCart();
+        showToast(`Added ${product.name} (${chosenSize}) to bag`);
+      }
+
+      function updateCartQty(productId, size, delta) {
+        const idx = state.cart.findIndex(
+          (entry) => entry.productId === productId && entry.size === size
+        );
+        if (idx === -1) return;
+
+        state.cart[idx].qty += delta;
+        if (state.cart[idx].qty <= 0) {
+          state.cart.splice(idx, 1);
+        }
+
+        saveState();
+        renderCart();
+      }
+
+      function removeCartItem(productId, size) {
+        state.cart = state.cart.filter(
+          (entry) => !(entry.productId === productId && entry.size === size)
+        );
+        saveState();
+        renderCart();
+      }
+
+      function toggleWishlist(productId) {
+        const product = getProductById(productId);
+        if (!product) return;
+
+        const exists = state.wishlist.includes(productId);
+        if (exists) {
+          state.wishlist = state.wishlist.filter((id) => id !== productId);
+          showToast(`Removed ${product.name} from saved`);
+        } else {
+          state.wishlist.push(productId);
+          showToast(`Saved ${product.name} to archive`);
+        }
+
+        saveState();
+        renderCatalog();
+        renderWishlist();
+        syncQuickViewWishlistBtn();
+      }
+
+      function renderCart() {
+        const { subtotal, discount, shipping, total, itemCount, afterDiscount } = computeTotals();
+
+        els.cartBadge.textContent = itemCount;
+        els.cartBadge.classList.toggle("is-empty", itemCount === 0);
+
+        // Free shipping progress meter
+        const progress = Math.min(100, (afterDiscount / FREE_SHIPPING_THRESHOLD) * 100);
+        els.shippingProgressFill.style.width = `${progress}%`;
+
+        if (afterDiscount >= FREE_SHIPPING_THRESHOLD) {
+          els.shippingText.className = "shipping-text is-unlocked";
+          els.shippingText.innerHTML = "Complimentary Express Shipping Unlocked";
+        } else {
+          const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - afterDiscount);
+          els.shippingText.className = "shipping-text";
+          els.shippingText.innerHTML = `Add <strong>${formatMoney(remaining)}</strong> for complimentary express shipping`;
+        }
+
+        if (state.cart.length === 0) {
+          els.cartItemsContainer.innerHTML = `
+            <div class="drawer-empty">
+              <p>Your shopping bag is currently empty.</p>
+              <button type="button" class="btn-secondary" id="emptyCartExploreBtn">Explore AW26</button>
+            </div>
+          `;
+          els.cartFooter.style.display = "none";
+          return;
+        }
+
+        els.cartFooter.style.display = "block";
+        els.cartItemsContainer.innerHTML = state.cart
+          .map((entry) => {
+            const product = getProductById(entry.productId);
+            if (!product) return "";
+            const fallbackUrl = `https://placehold.co/150x200/141416/98968f?text=MRITX`;
+
+            return `
+              <div class="cart-item">
+                <img src="${product.image}" alt="${product.name}" onerror="this.src='${fallbackUrl}'" />
+                <div class="cart-item-info">
+                  <div class="cart-item-top">
+                    <div>
+                      <p class="cart-item-name">${product.name}</p>
+                      <p class="cart-item-size">Size: ${entry.size}</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="cart-item-remove"
+                      data-cart-action="remove"
+                      data-id="${product.id}"
+                      data-size="${entry.size}"
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  <div class="cart-item-bottom">
+                    <div class="qty-control">
+                      <button
+                        type="button"
+                        aria-label="Decrease quantity"
+                        data-cart-action="dec"
+                        data-id="${product.id}"
+                        data-size="${entry.size}"
+                      >&minus;</button>
+                      <span>${entry.qty}</span>
+                      <button
+                        type="button"
+                        aria-label="Increase quantity"
+                        data-cart-action="inc"
+                        data-id="${product.id}"
+                        data-size="${entry.size}"
+                      >+</button>
+                    </div>
+                    <span style="font-size: 0.88rem; font-variant-numeric: tabular-nums;">
+                      ${formatMoney(product.price * entry.qty)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        // Promo code bar & summary totals
+        const hasPromo = state.promoCode === "MRITX10";
+        els.promoForm.style.display = hasPromo ? "none" : "flex";
+        els.promoAppliedBar.style.display = hasPromo ? "flex" : "none";
+        els.summaryDiscountRow.style.display = hasPromo ? "flex" : "none";
+
+        els.summarySubtotal.textContent = formatMoney(subtotal);
+        els.summaryDiscount.textContent = `-${formatMoney(discount)}`;
+        els.summaryShipping.textContent = shipping === 0 ? "Complimentary" : formatMoney(shipping);
+        els.summaryTotal.textContent = formatMoney(total);
+      }
+
+      function renderWishlist() {
+        els.wishlistBadge.textContent = state.wishlist.length;
+        els.wishlistBadge.classList.toggle("is-empty", state.wishlist.length === 0);
+
+        if (state.wishlist.length === 0) {
+          els.wishlistItemsContainer.innerHTML = `
+            <div class="drawer-empty">
+              <p>No saved pieces yet. Tap the heart on any item to curate your private archive.</p>
+            </div>
+          `;
+          return;
+        }
+
+        els.wishlistItemsContainer.innerHTML = state.wishlist
+          .map((id) => {
+            const product = getProductById(id);
+            if (!product) return "";
+            const fallbackUrl = `https://placehold.co/150x200/141416/98968f?text=MRITX`;
+
+            return `
+              <div class="cart-item">
+                <img src="${product.image}" alt="${product.name}" onerror="this.src='${fallbackUrl}'" />
+                <div class="cart-item-info">
+                  <div class="cart-item-top">
+                    <div>
+                      <p class="cart-item-name">${product.name}</p>
+                      <p class="cart-item-size">${product.category} &middot; $${product.price}</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="cart-item-remove"
+                      data-wish-action="remove"
+                      data-id="${product.id}"
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  <div class="cart-item-bottom">
+                    <button
+                      type="button"
+                      class="btn-secondary"
+                      style="padding: 0.45rem 0.9rem; font-size: 0.68rem;"
+                      data-wish-action="move"
+                      data-id="${product.id}"
+                    >
+                      Move to Bag
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // ------------------------------------------------------------
+      // Overlays, Quick View & Checkout Modal Controls
+      // ------------------------------------------------------------
+      function closeAllOverlays() {
+        els.overlayBackdrop.classList.remove("is-open");
+        els.quickViewModal.classList.remove("is-open");
+        els.cartDrawer.classList.remove("is-open");
+        els.wishlistDrawer.classList.remove("is-open");
+        els.checkoutModal.classList.remove("is-open");
+        els.cartDrawer.setAttribute("aria-hidden", "true");
+        els.wishlistDrawer.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("no-scroll");
+      }
+
+      function openCartDrawer() {
+        closeAllOverlays();
+        els.overlayBackdrop.classList.add("is-open");
+        els.cartDrawer.classList.add("is-open");
+        els.cartDrawer.setAttribute("aria-hidden", "false");
+        document.body.classList.add("no-scroll");
+      }
+
+      function openWishlistDrawer() {
+        closeAllOverlays();
+        els.overlayBackdrop.classList.add("is-open");
+        els.wishlistDrawer.classList.add("is-open");
+        els.wishlistDrawer.setAttribute("aria-hidden", "false");
+        document.body.classList.add("no-scroll");
+      }
+
+      function syncQuickViewWishlistBtn() {
+        if (!state.activeQuickViewId) return;
+        const saved = state.wishlist.includes(state.activeQuickViewId);
+        const svg = els.qvWishlistBtn.querySelector("svg");
+        els.qvWishlistBtn.style.borderColor = saved ? "rgba(212, 175, 55, 0.55)" : "";
+        els.qvWishlistBtn.style.color = saved ? "var(--accent-gold)" : "";
+        svg.setAttribute("fill", saved ? "currentColor" : "none");
+      }
+
+      function openQuickView(productId) {
+        const product = getProductById(productId);
+        if (!product) return;
+
+        closeAllOverlays();
+        state.activeQuickViewId = product.id;
+        state.selectedQuickViewSize = product.sizes.includes("M") ? "M" : product.sizes[0];
+
+        els.qvImage.src = product.image;
+        els.qvImage.alt = product.name;
+        els.qvImage.onerror = () => {
+          els.qvImage.src = `https://placehold.co/800x1000/141416/98968f?text=${encodeURIComponent(product.name)}`;
+        };
+        els.qvCategory.textContent = product.category;
+        els.qvTitle.textContent = product.name;
+        els.qvPrice.textContent = formatMoney(product.price);
+        els.qvDesc.textContent = product.description;
+        els.qvSelectedSizeLabel.textContent = state.selectedQuickViewSize;
+
+        els.qvSizeOptions.innerHTML = product.sizes
+          .map(
+            (size) => `
+            <button
+              type="button"
+              class="size-btn ${size === state.selectedQuickViewSize ? "is-selected" : ""}"
+              data-size="${size}"
+            >
+              ${size}
+            </button>
+          `
+          )
+          .join("");
+
+        syncQuickViewWishlistBtn();
+        els.overlayBackdrop.classList.add("is-open");
+        els.quickViewModal.classList.add("is-open");
+        document.body.classList.add("no-scroll");
+      }
+
+      function openCheckoutModal() {
+        const { total, itemCount } = computeTotals();
+        if (itemCount === 0) return;
+
+        closeAllOverlays();
+        els.checkoutFormView.style.display = "block";
+        els.checkoutConfirmView.style.display = "none";
+        els.checkoutItemSummary.textContent = `${itemCount} ${itemCount === 1 ? "piece" : "pieces"} in bag`;
+        els.checkoutTotalAmount.textContent = formatMoney(total);
+
+        els.overlayBackdrop.classList.add("is-open");
+        els.checkoutModal.classList.add("is-open");
+        document.body.classList.add("no-scroll");
+      }
+
+      // ------------------------------------------------------------
+      // Event Listeners
+      // ------------------------------------------------------------
+      // Category Filter Pills
+      els.categoryFilters.addEventListener("click", (e) => {
+        const pill = e.target.closest(".filter-pill");
+        if (!pill) return;
+
+        state.category = pill.dataset.category;
+        els.categoryFilters.querySelectorAll(".filter-pill").forEach((btn) => {
+          btn.classList.toggle("is-active", btn === pill);
+        });
+        renderCatalog();
+      });
+
+      // Footer quick category links
+      document.querySelectorAll("[data-footer-filter]").forEach((link) => {
+        link.addEventListener("click", () => {
+          const cat = link.dataset.footerFilter;
+          state.category = cat;
+          els.categoryFilters.querySelectorAll(".filter-pill").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.category === cat);
+          });
+          renderCatalog();
+        });
+      });
+
+      // Sort Dropdown
+      els.sortSelect.addEventListener("change", (e) => {
+        state.sort = e.target.value;
+        renderCatalog();
+      });
+
+      // Product Grid Delegated Clicks
+      els.productGrid.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-action]");
+        if (!trigger) return;
+
+        const { action, id } = trigger.dataset;
+        if (action === "wishlist") {
+          e.stopPropagation();
+          toggleWishlist(id);
+        } else if (action === "quickadd") {
+          e.stopPropagation();
+          const product = getProductById(id);
+          const defaultSize = product.sizes.includes("M") ? "M" : product.sizes[0];
+          addToCart(id, defaultSize);
+        } else if (action === "quickview") {
+          openQuickView(id);
+        }
+      });
+
+      // Quick View Interactions
+      els.qvSizeOptions.addEventListener("click", (e) => {
+        const btn = e.target.closest(".size-btn");
+        if (!btn) return;
+        state.selectedQuickViewSize = btn.dataset.size;
+        els.qvSelectedSizeLabel.textContent = state.selectedQuickViewSize;
+        els.qvSizeOptions.querySelectorAll(".size-btn").forEach((el) => {
+          el.classList.toggle("is-selected", el === btn);
+        });
+      });
+
+      els.qvAddToBagBtn.addEventListener("click", () => {
+        if (!state.activeQuickViewId) return;
+        addToCart(state.activeQuickViewId, state.selectedQuickViewSize);
+        openCartDrawer();
+      });
+
+      els.qvWishlistBtn.addEventListener("click", () => {
+        if (state.activeQuickViewId) toggleWishlist(state.activeQuickViewId);
+      });
+
+      els.qvCloseBtn.addEventListener("click", closeAllOverlays);
+
+      // Cart Drawer Interactions
+      els.cartOpenBtn.addEventListener("click", openCartDrawer);
+      els.cartCloseBtn.addEventListener("click", closeAllOverlays);
+
+      els.cartItemsContainer.addEventListener("click", (e) => {
+        if (e.target.id === "emptyCartExploreBtn") {
+          closeAllOverlays();
+          document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+
+        const btn = e.target.closest("[data-cart-action]");
+        if (!btn) return;
+        const { cartAction, id, size } = btn.dataset;
+
+        if (cartAction === "inc") updateCartQty(id, size, 1);
+        if (cartAction === "dec") updateCartQty(id, size, -1);
+        if (cartAction === "remove") removeCartItem(id, size);
+      });
+
+      // Promo Code
+      els.promoForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = els.promoInput.value.trim().toUpperCase();
+        if (code === "MRITX10") {
+          state.promoCode = "MRITX10";
+          els.promoInput.value = "";
+          saveState();
+          renderCart();
+          showToast("Promo code MRITX10 applied — 10% off");
+        } else {
+          showToast("Invalid code. Try MRITX10 for 10% off.");
+        }
+      });
+
+      els.removePromoBtn.addEventListener("click", () => {
+        state.promoCode = null;
+        saveState();
+        renderCart();
+        showToast("Promo code removed");
+      });
+
+      // Wishlist Drawer Interactions
+      els.wishlistOpenBtn.addEventListener("click", openWishlistDrawer);
+      els.wishlistCloseBtn.addEventListener("click", closeAllOverlays);
+
+      els.wishlistItemsContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-wish-action]");
+        if (!btn) return;
+        const { wishAction, id } = btn.dataset;
+
+        if (wishAction === "remove") {
+          toggleWishlist(id);
+        } else if (wishAction === "move") {
+          const product = getProductById(id);
+          const defaultSize = product.sizes.includes("M") ? "M" : product.sizes[0];
+          addToCart(id, defaultSize);
+          state.wishlist = state.wishlist.filter((item) => item !== id);
+          saveState();
+          renderCatalog();
+          renderWishlist();
+          openCartDrawer();
+        }
+      });
+
+      // Checkout Modal
+      els.openCheckoutBtn.addEventListener("click", openCheckoutModal);
+      els.checkoutCloseBtn.addEventListener("click", closeAllOverlays);
+
+      els.checkoutForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const customerName = document.getElementById("coName").value.trim();
+        const orderNumber = "MRX-2026-" + Math.floor(1000 + Math.random() * 9000);
+
+        els.confirmOrderRef.textContent = orderNumber;
+        els.confirmMessage.textContent = `Thank you, ${customerName}. Your AW26 pieces are being prepared at the MRITX STORE atelier and a dispatch confirmation has been sent to your email.`;
+
+        state.cart = [];
+        state.promoCode = null;
+        saveState();
+        renderCart();
+
+        els.checkoutForm.reset();
+        els.checkoutFormView.style.display = "none";
+        els.checkoutConfirmView.style.display = "block";
+      });
+
+      els.continueShoppingBtn.addEventListener("click", closeAllOverlays);
+
+      // Search Overlay
+      function toggleSearch(forceState) {
+        const isOpen =
+          typeof forceState === "boolean"
+            ? forceState
+            : !els.searchOverlay.classList.contains("is-open");
+
+        els.searchOverlay.classList.toggle("is-open", isOpen);
+        els.searchOverlay.setAttribute("aria-hidden", String(!isOpen));
+        if (isOpen) {
+          setTimeout(() => els.searchInput.focus(), 120);
+        }
+      }
+
+      els.searchToggleBtn.addEventListener("click", () => toggleSearch());
+      els.searchClearBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        els.searchInput.value = "";
+        renderCatalog();
+        toggleSearch(false);
+      });
+
+      els.clearActiveSearch.addEventListener("click", () => {
+        state.searchQuery = "";
+        els.searchInput.value = "";
+        renderCatalog();
+      });
+
+      els.searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderCatalog();
+      });
+
+      els.searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          toggleSearch(false);
+          document.getElementById("catalog").scrollIntoView({ behavior: "smooth" });
+        }
+      });
+
+      // Mobile Navigation Toggle
+      els.mobileMenuBtn.addEventListener("click", () => {
+        const isOpen = els.mobileNav.classList.toggle("is-open");
+        els.mobileMenuBtn.setAttribute("aria-expanded", String(isOpen));
+        els.mobileNav.setAttribute("aria-hidden", String(!isOpen));
+      });
+
+      document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          els.mobileNav.classList.remove("is-open");
+          els.mobileMenuBtn.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      // Newsletter Form
+      els.newsletterForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = els.newsletterEmail.value.trim();
+        if (!email) return;
+        els.newsletterFeedback.textContent = "Welcome to the MRITX STORE private dispatch. Check your inbox for AW26 notes.";
+        els.newsletterEmail.value = "";
+        showToast("Subscribed to MRITX STORE Private Dispatch");
+      });
+
+      // Backdrop & Escape Key Handling
+      els.overlayBackdrop.addEventListener("click", closeAllOverlays);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeAllOverlays();
+          toggleSearch(false);
+        }
+      });
+
+      // ------------------------------------------------------------
+      // Initialize Storefront
+      // ------------------------------------------------------------
+      loadState();
+      renderCatalog();
+      renderCart();
+      renderWishlist();
+    })();
+  </script>
+</body>
+</html>
